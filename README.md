@@ -1,36 +1,25 @@
-# introduction-writing — 引言与相关工作写作 Skill
+# 玻尔科学空间 · 引言与相关工作写作 / v2.0
 
-面向「玻尔科学空间挑战赛 · Writing 08 引言与相关工作」的参赛 Skill。
+## 好任务
 
-从真实论文材料出发，撰写可直接进入论文的引言与相关工作（研究背景、相关工作、研究空白、贡献四部分），保持事实和来源一致。
+把文献的适用范围写成领域共识容易造成虚假创新。对每条空白和贡献分别寻找前人依据和本文依据。
 
-## 核心原则：立得住、分得清、说得实、对得上
+## 好作品
 
-| 考察点 | 本 Skill 的实现 |
-|--------|----------------|
-| **立得住** | 研究背景指向真实研究脉络与具体未解决问题，不做"近年来受到广泛关注"式空转铺垫 |
-| **分得清** | 相关工作按问题/方法/技术路线分组比较，准确转述结论、适用条件与局限，不逐篇摘要拼接 |
-| **说得实** | 研究空白由已引文献缺口推出，说明本文如何填补；断言有证据或标注为作者判断 |
-| **对得上** | 贡献表述与本文方法、图表、实验结果一一对应，引用覆盖与元数据经得起逐条核对 |
+将本目录放在 Agent 可读取处，加载 [SKILL.md](SKILL.md)。向 Agent 提供材料及目标，指定“使用 introduction-writing 按原任务交付可复核结果”。先按任务定位原件，按技能正文处理，调用本目录的 [run.py](run.py) 辅助复核，再按任务格式提交。脚本与示例由本项目提供，Python 3.10+，无需联网。仅使用标准库，无需安装额外包。
 
-## 目录结构
+工作 JSON 中 sources 由原件独立导出，按来源 ID、段落或行 ID 两级保存原文。rows 每行含唯一 id、text 与 evidence 数组，每条证据用 source_id、paragraph_id 和逐字 quote。输出 records 中的 start/end 为原段 Python 字符半开区间，index 用于反查。expected 可列应覆盖的索引键。flags 报告缺项、重复和错引，命中文字后仍需判断是否支持。 role 用 background、related、gap、contribution，group 为比较维度。gap 填 limitations，contribution 填 own_anchor。
 
-```
-.
-├── SKILL.md                      # Skill 定义（YAML frontmatter + 触发边界 + 红线 + 流程 + 交付）
-├── references/
-│   ├── background.md             # 研究背景：领域脉络与具体问题
-│   ├── related-work.md           # 相关工作：分组与比较维度
-│   ├── gap.md                    # 研究空白：从已引文献缺口推导
-│   └── contributions.md          # 贡献表述：与正文证据对齐
-├── SUBMISSION.md                 # 使用与方法说明、最小调用示例、限制与失败处理
-└── README.md                     # 本文件
-```
+### 最小调用示例（合成演示）
 
-## 安装与使用
+输入见 [example.json](example.json)。从本目录运行 `python run.py example.json > audit.json`。示例数据为 UTF-8，运行时在工作区另存同结构的真实输入。
 
-放入玻尔科学空间的 skills 扫描目录（如 `~/.bohrium/skills/introduction-writing/`），或按 Harbor 技术约定安装为 `/skills/weekly-skill`。
+## 好效果
 
-对 Agent 说：「请用 introduction-writing 帮我写这篇论文的引言与相关工作」，即可触发。
+示例返回 G1 的原文区间和分组。移除限制条件会出现空白依据提示，替换原引文会出现错引警告。
 
-详细调用步骤、输入输出说明、最小调用示例与异常处理见 [SUBMISSION.md](SUBMISSION.md)。
+这里只记录微型功能测试。没有组织方固定案例或基础 Agent 的本地对照，不能据此推算正式分数。复核时固定输入版本、工具和时间预算，统计错误条目、可定位条目与应处理总数，记录重跑及人工处理成本。更换语料时保留原始 ID 和版本，更新示例副本并重跑，逐条记录误报与漏报。程序异常时检查输入键、路径和编码，按 SKILL.md 人工复核受影响的部分。
+
+## 仓库版本
+
+根目录为第二版作品。references/ 保留第一版历史材料，第二版运行无需加载。
