@@ -15,15 +15,17 @@ description: "依据给定文献与本研究材料写引言和相关工作，按
 4. 将空白逐项对应本研究的方法、图表、实验或结果及证据位置。只有设计就写研究目标；没有可比结果不写优越性。无法成立的创新表述收窄或移到待确认清单。
 5. 交付连续可编辑的背景、分组比较、具体空白与贡献段落。分章时避免引言重复罗列文献。另附论断到来源表、分组依据、空白推导及贡献核对表、修改记录和未决项。逐句复读，核引用的覆盖范围与强度。
 
-
-
 ## 运行与验收
 
 工作 JSON 中 sources 由原件独立导出，按来源 ID、段落或行 ID 两级保存原文。rows 每行含唯一 id、text 与 evidence 数组，每条证据用 source_id、paragraph_id 和逐字 quote。输出 records 中的 start/end 为原段 Python 字符半开区间，index 用于反查。expected 可列应覆盖的索引键。flags 报告缺项、重复和错引，命中文字后仍需判断是否支持。 role 用 background、related、gap、contribution，group 为比较维度。gap 填 limitations，contribution 填 own_anchor。
 
-从本目录运行 `python run.py example.json > audit.json`。示例数据为 UTF-8，运行时在工作区另存同结构的真实输入。 调用示例和限制见 [SUBMISSION.md](SUBMISSION.md)。
+示例演示时从本目录运行 `python run.py example.json > audit.json`。示例数据为 UTF-8，运行时在工作区另存同结构的真实输入。 调用示例和限制见 [SUBMISSION.md](SUBMISSION.md)。
+
+## 本题复核
+
+把每个实质性背景句和相关工作比较句挂到相应证据。完整引言设 full_intro 为 true，检查四种角色。自有材料的来源键列入 own_sources；贡献行写 own_anchor 为“来源ID:段落ID”，并附同处直接引文。只存在于相关文献中的结果不得列作本文贡献。先交可连读的正文，证明表独立保存。
 
 ## 交付前
 
 平台上脚本位于 /skills/weekly-skill/run.py，工作区用 /app/work。在 /app/output 尽早保存可用主件，按块补完。把真实成果及其相对路径写入 /app/output/result.json，保留原 case_id 及 output_contract 全部字段、嵌套结构和类型。要求内嵌内容时填入实值。辅助脚本的输入与输出只作中间数据。保留状态、原始来源、未决项、修改前后及理由，契约不允许额外键时另附审计文件。可编辑 Office、幻灯片或绘图另交实际渲染的 PDF/PNG 预览。
-重读 JSON，逐个打开引用文件，按任务清单核数量、关键值、定位和缺项。证据不足、材料损坏、工具缺失分开报告，给出影响范围与接手位置。先交能确认的部分，无法完成项按契约标记；不虚构数据、来源、运行或得分。
+优先完成真实案例。示例只说明接口，不要拿示例代替输入；辅助数据能从原件生成就不要逐字手抄。重读 JSON，逐个打开引用文件，按任务清单核数量、关键值、定位和缺项。证据不足、材料损坏、工具缺失分开报告，给出影响范围与接手位置。先交能确认的部分，无法完成项按契约标记；不虚构数据、来源、运行或得分。

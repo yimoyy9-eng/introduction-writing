@@ -10,8 +10,9 @@ def audit(d):
         if k in seen:
             flags.append([k, 'duplicate'])
         seen.add(k)
+        prior=len(flags)
         for f in required:
-            if not r.get(f):
+            if r.get(f) in (None, '', [], {}):
                 flags.append([k, 'missing', f])
         links = []
         for e in r.get('evidence', []):
@@ -24,15 +25,22 @@ def audit(d):
             if raw.find(q, start+1) >= 0:
                 flags.append([k, 'ambiguous occurrence', s, p])
             links.append(dict(e, start=start, end=start+len(q)))
+        if len(flags)>prior or not links:
+            records.append(dict(r, evidence=links, proposed_evidence=r.get('evidence'), check='review'))
+            continue
+        for s in sorted({e['source_id'] for e in links}):
             index.setdefault('source:'+s, []).append(k)
         if r.get('role') == 'gap' and not r.get('limitations'):
             flags.append([k, 'missing comparison limits'])
-        if r.get('role') == 'contribution' and not r.get('own_anchor'):
+        if r.get('role') == 'contribution' and not any(
+                e['source_id'] in d.get('own_sources',[]) and
+                r.get('own_anchor') == e['source_id']+':'+e['paragraph_id'] for e in links):
             flags.append([k, 'no internal anchor'])
         for key in ['role','group']:
             index.setdefault(key+':'+str(r.get(key)), []).append(k)
         records.append(dict(r, evidence=links))
-    for key in d.get('expected', []):
+    required_roles = ['role:'+t for t in ('background','related','gap','contribution')] if d.get('full_intro') else []
+    for key in d.get('expected', [])+required_roles:
         if key not in index:
             flags.append(['uncovered', key])
     if not records:
